@@ -72,6 +72,76 @@ CREATE TABLE IF NOT EXISTS pesanan_item (
 CREATE INDEX IF NOT EXISTS ix_pesanan_item_pesanan_id
     ON pesanan_item (pesanan_id);
 
+-- View transaksi aktif: nama kasir selalu dibaca dari users.
+-- Nama yang tersimpan di pesanan dipakai sebagai arsip jika akun kasir sudah dihapus.
+CREATE OR REPLACE VIEW view_pesanan_aktif AS
+SELECT
+    p.id,
+    p.kode,
+    p.tanggal,
+    COALESCE(u.nama, p.kasir_nama) AS kasir_nama,
+    p.tipe,
+    p.meja,
+    p.metode,
+    p.subtotal,
+    p.pajak,
+    p.total,
+    p.uang_diterima,
+    p.catatan
+FROM pesanan AS p
+LEFT JOIN users AS u ON u.id = p.kasir_id
+WHERE p.dihapus_pada IS NULL;
+
+-- View menu terlaris: total penjualan dihitung dari qty pada pesanan aktif,
+-- bukan dari penghitung tersimpan di tabel menu.
+CREATE OR REPLACE VIEW view_menu_terlaris AS
+SELECT
+    m.id,
+    m.nama,
+    m.kategori,
+    m.harga,
+    m.foto,
+    m.tersedia,
+    COALESCE(penjualan.terjual, 0) AS terjual
+FROM menu AS m
+LEFT JOIN (
+    SELECT pi.menu_id, SUM(pi.qty) AS terjual
+    FROM pesanan_item AS pi
+    JOIN pesanan AS p ON p.id = pi.pesanan_id
+    WHERE p.dihapus_pada IS NULL
+    GROUP BY pi.menu_id
+) AS penjualan ON penjualan.menu_id = m.id
+WHERE m.dihapus_pada IS NULL;
+
+-- View rincian item untuk laporan, termasuk nama kasir dari tabel users.
+CREATE OR REPLACE VIEW view_detail_pesanan AS
+SELECT
+    p.id AS pesanan_id,
+    p.kode,
+    p.tanggal,
+    p.kasir_nama,
+    p.tipe,
+    p.metode,
+    pi.id AS item_id,
+    pi.menu_id,
+    pi.nama AS menu_nama,
+    pi.harga,
+    pi.qty,
+    pi.harga * pi.qty AS total_item
+FROM view_pesanan_aktif AS p
+JOIN pesanan_item AS pi ON pi.pesanan_id = p.id;
+
+-- View rekap penjualan per hari dari transaksi aktif.
+CREATE OR REPLACE VIEW view_ringkasan_penjualan_harian AS
+SELECT
+    p.tanggal::date AS tanggal,
+    COUNT(*) AS jumlah_transaksi,
+    SUM(p.subtotal) AS total_subtotal,
+    SUM(p.pajak) AS total_pajak,
+    SUM(p.total) AS total_omzet
+FROM view_pesanan_aktif AS p
+GROUP BY p.tanggal::date;
+
 COMMIT;
 
 -- ============================================================
@@ -86,8 +156,7 @@ SELECT
     harga     AS "Harga",
     tersedia  AS "Tersedia",
     terjual   AS "Jumlah Terjual"
-FROM menu
-WHERE dihapus_pada IS NULL
+FROM view_menu_terlaris
 ORDER BY id;
 
 -- 1. Daftar pesanan aktif bulan ini (satu baris per pesanan).
@@ -98,10 +167,9 @@ WITH periode AS (
 ),
 pesanan_bulan_ini AS (
     SELECT p.*
-    FROM pesanan AS p
+    FROM view_pesanan_aktif AS p
     CROSS JOIN periode AS pr
-    WHERE p.dihapus_pada IS NULL
-      AND p.tanggal >= pr.mulai
+    WHERE p.tanggal >= pr.mulai
       AND p.tanggal < pr.sampai
 )
 SELECT
@@ -127,10 +195,9 @@ WITH periode AS (
 ),
 pesanan_bulan_ini AS (
     SELECT p.*
-    FROM pesanan AS p
+    FROM view_pesanan_aktif AS p
     CROSS JOIN periode AS pr
-    WHERE p.dihapus_pada IS NULL
-      AND p.tanggal >= pr.mulai
+    WHERE p.tanggal >= pr.mulai
       AND p.tanggal < pr.sampai
 )
 SELECT
@@ -148,21 +215,20 @@ WITH periode AS (
         date_trunc('month', CURRENT_DATE::timestamp) + INTERVAL '1 month' AS sampai
 ),
 pesanan_bulan_ini AS (
-    SELECT p.*
-    FROM pesanan AS p
+    SELECT p.id, p.kode, p.tanggal, p.kasir_nama
+    FROM view_pesanan_aktif AS p
     CROSS JOIN periode AS pr
-    WHERE p.dihapus_pada IS NULL
-      AND p.tanggal >= pr.mulai
+    WHERE p.tanggal >= pr.mulai
       AND p.tanggal < pr.sampai
 )
 SELECT
     p.kode            AS "Kode Pesanan",
     p.tanggal         AS "Tanggal dan Waktu",
     p.kasir_nama      AS "Nama Kasir",
-    pi.nama           AS "Nama Menu",
+    pi.menu_nama      AS "Nama Menu",
     pi.harga          AS "Harga Satuan",
     pi.qty            AS "Jumlah",
-    pi.harga * pi.qty AS "Total Item"
+    pi.total_item     AS "Total Item"
 FROM pesanan_bulan_ini AS p
-JOIN pesanan_item AS pi ON pi.pesanan_id = p.id
-ORDER BY p.tanggal, p.id, pi.id;
+JOIN view_detail_pesanan AS pi ON pi.pesanan_id = p.id
+ORDER BY p.tanggal, p.id, pi.item_id;

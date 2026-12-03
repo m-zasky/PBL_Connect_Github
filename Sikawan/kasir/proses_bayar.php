@@ -3,7 +3,7 @@
  * kasir/proses_bayar.php
  * Menyelesaikan pembayaran (Tunai atau QRIS):
  *  1. validasi uang diterima untuk tunai (di server, bukan hanya di JavaScript)
- *  2. simpan transaksi + item + tambah jumlah terjual dalam SATU transaksi database
+ *  2. simpan transaksi dan item dalam SATU transaksi database
  *  3. kosongkan keranjang lalu tampilkan struk
  */
 require_once __DIR__ . '/../includes/koneksi.php';
@@ -44,20 +44,23 @@ try {
     $st = $pdo->prepare(
         "WITH nomor AS (
              SELECT nextval(pg_get_serial_sequence('pesanan', 'id'))::integer AS id
+         ),
+         kasir AS (
+             SELECT id, nama FROM users WHERE id = ?
          )
          INSERT INTO pesanan (id, kode, tipe, meja, metode, subtotal, pajak, total, uang_diterima, catatan, kasir_id, kasir_nama)
          OVERRIDING SYSTEM VALUE
-         SELECT id,
-                'ORD-' || lpad(id::text, GREATEST(4, length(id::text)), '0'),
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-         FROM nomor
+         SELECT nomor.id,
+                'ORD-' || lpad(nomor.id::text, GREATEST(4, length(nomor.id::text)), '0'),
+                ?, ?, ?, ?, ?, ?, ?, ?, kasir.id, kasir.nama
+         FROM nomor CROSS JOIN kasir
          RETURNING id"
     );
     $st->execute([
+        user_login()['id'],
         $tipe, $meja, $metode,
         $k['subtotal'], $k['pajak'], $total, $uang,
         $opsi['catatan'] !== '' ? $opsi['catatan'] : null,
-        user_login()['id'], user_login()['nama'],
     ]);
     $idTersimpan = $st->fetchColumn();
     if ($idTersimpan === false) {
@@ -67,12 +70,9 @@ try {
 
     $tahapCheckout = 'menyimpan item pesanan';
     $item = $pdo->prepare('INSERT INTO pesanan_item (pesanan_id, menu_id, nama, harga, qty) VALUES (?, ?, ?, ?, ?)');
-    $sold = $pdo->prepare('UPDATE menu SET terjual = terjual + ? WHERE id = ?');
     foreach ($k['baris'] as $b) {
         // Nama & harga disalin agar struk lama tidak berubah kalau menu diedit
         $item->execute([$pesanan_id, $b['menu']['id'], $b['menu']['nama'], $b['menu']['harga'], $b['qty']]);
-        $tahapCheckout = 'memperbarui jumlah menu terjual';
-        $sold->execute([$b['qty'], $b['menu']['id']]);
     }
 
     $tahapCheckout = 'menyelesaikan transaksi database';

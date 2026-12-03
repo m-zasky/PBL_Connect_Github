@@ -23,14 +23,14 @@ $menu_habis = (int)$stok['habis'];
 // 6 menu dengan jumlah terjual terbanyak, 6 transaksi terbaru, daftar menu habis
 $terlaris = $pdo->query(
     'SELECT nama, kategori, harga, foto, terjual
-     FROM menu
-     WHERE dihapus_pada IS NULL AND terjual > 0
+     FROM view_menu_terlaris
+     WHERE terjual > 0
      ORDER BY terjual DESC, nama
      LIMIT 6'
 )->fetchAll();
 $terbaru = $pdo->query(
     'SELECT kode, tanggal, tipe, total, metode
-     FROM pesanan WHERE dihapus_pada IS NULL ORDER BY id DESC LIMIT 6'
+     FROM view_pesanan_aktif ORDER BY id DESC LIMIT 6'
 )->fetchAll();
 $daftar_habis = $pdo->query(
     'SELECT nama FROM menu WHERE NOT tersedia AND dihapus_pada IS NULL ORDER BY nama'

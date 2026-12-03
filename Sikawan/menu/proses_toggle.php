@@ -1,4 +1,9 @@
 <?php
+/**
+ * menu/proses_toggle.php
+ * Endpoint khusus Admin untuk mengubah status menu tersedia/habis.
+ * Menu yang ditandai habis juga dikeluarkan dari keranjang aktif.
+ */
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_admin();

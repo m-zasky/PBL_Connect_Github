@@ -9,7 +9,7 @@ require_admin();
 
 $daftar = $pdo->query(
     'SELECT id, nama, kategori, harga, foto, terjual, tersedia
-     FROM menu WHERE dihapus_pada IS NULL ORDER BY id DESC'
+     FROM view_menu_terlaris ORDER BY id DESC'
 )->fetchAll();
 $total  = count($daftar);
 $ada    = count(array_filter($daftar, fn($m) => $m['tersedia']));

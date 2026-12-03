@@ -14,7 +14,7 @@ $id = (int)($_GET['id'] ?? 0);
 $st = $pdo->prepare(
     'SELECT id, kode, tanggal, kasir_nama, tipe, meja, subtotal, pajak, total,
             metode, uang_diterima, catatan
-     FROM pesanan WHERE id = ? AND dihapus_pada IS NULL'
+     FROM view_pesanan_aktif WHERE id = ?'
 );
 $st->execute([$id]);
 $p = $st->fetch();

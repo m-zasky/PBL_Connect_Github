@@ -1,4 +1,9 @@
 <?php
+/**
+ * menu/hapus.php
+ * Endpoint khusus Admin untuk menghapus menu secara lunak (soft delete),
+ * sehingga data tetap tersimpan untuk arsip dan menu aktif tidak lagi tampil.
+ */
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_admin();

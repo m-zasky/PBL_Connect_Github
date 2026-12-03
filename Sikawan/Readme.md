@@ -32,6 +32,17 @@ $env:DB_SSLMODE = "require"
 
 Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) satu kali pada database kosong. Skrip ini tidak menghapus tabel atau data. `CREATE TABLE IF NOT EXISTS` bukan pengganti migrasi untuk mengubah skema database yang sudah berjalan.
 
+### View laporan
+
+Skrip database menyediakan view untuk laporan POS:
+
+- `view_pesanan_aktif` menampilkan transaksi aktif dan mengambil `kasir_nama` dari `users` melalui `kasir_id`. Nama yang tersimpan pada pesanan menjadi cadangan arsip jika akun kasir sudah dihapus.
+- `view_menu_terlaris` menghitung `terjual` dari penjumlahan `pesanan_item.qty` pada transaksi aktif. Beranda menggunakan view ini untuk mengurutkan menu terlaris.
+- `view_detail_pesanan` menyediakan rincian item transaksi, termasuk jumlah dan total per item.
+- `view_ringkasan_penjualan_harian` menyediakan jumlah transaksi, subtotal, pajak, dan omzet per tanggal.
+
+View dapat dibaca seperti tabel, misalnya: `SELECT * FROM view_menu_terlaris ORDER BY terjual DESC;`. Jalankan ulang skrip database untuk membuat atau memperbarui definisi view; skrip ini tidak menghapus data.
+
 ## Membuat akun awal
 
 Buat hash password di lingkungan lokal dengan PHP:
@@ -79,7 +90,7 @@ Sikawan membantu Admin mengelola menu dan Kasir mencatat pembayaran pesanan waru
 4. Untuk Tunai, Kasir memasukkan uang yang diterima; jumlahnya harus berupa angka bulat dan sekurangnya sama dengan total. Kembalian ditampilkan kepada Kasir.
 5. Untuk QRIS, halaman pembayaran menampilkan QRIS. Kasir mengonfirmasi pembayaran telah diterima sebelum mengirim penyelesaian transaksi.
 6. Saat transaksi diselesaikan, server memeriksa kembali ketersediaan dan harga menu. Jika keranjang kosong, menu tidak lagi tersedia, atau pembayaran Tunai kurang, transaksi tidak disimpan dan Kasir diminta memperbaikinya.
-7. Jika valid, aplikasi menyimpan pesanan dan rincian item serta memperbarui jumlah terjual dalam satu transaksi database. Jika salah satu penyimpanan gagal, perubahan dibatalkan.
+7. Jika valid, aplikasi menyimpan pesanan dan rincian item dalam satu transaksi database. Angka terjual dihitung dari `qty` item pada `view_menu_terlaris`; jika penyimpanan gagal, perubahan transaksi dibatalkan.
 8. Setelah berhasil, keranjang dikosongkan dan aplikasi menampilkan struk. Transaksi juga muncul di beranda dan riwayat.
 
 > **Catatan QRIS:** Aplikasi mencatat pembayaran setelah Kasir menekan konfirmasi. Pastikan pembayaran benar-benar diterima melalui kanal pembayaran sebelum mengonfirmasi.

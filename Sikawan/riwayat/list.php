@@ -10,7 +10,7 @@ require_login();
 
 $daftar = $pdo->query(
     'SELECT id, kode, tanggal, kasir_nama, tipe, metode, subtotal, pajak, total
-     FROM pesanan WHERE dihapus_pada IS NULL ORDER BY id DESC'
+     FROM view_pesanan_aktif ORDER BY id DESC'
 )->fetchAll();
 $rekap  = $pdo->query(
     "SELECT COUNT(*) AS jml, COALESCE(SUM(subtotal),0) AS subtotal,
