@@ -15,6 +15,49 @@ document.addEventListener('wheel', function (event) {
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ---- Batasi tinggi tabel menjadi delapan transaksi sebelum digulir ----
+    var perbaruiGulirTransaksi = function () {
+        document.querySelectorAll('[data-scroll-after-eight]').forEach(function (wadah) {
+            var tabel = wadah.querySelector('table');
+            var badan = tabel && tabel.tBodies.length ? tabel.tBodies[0] : null;
+            var baris = badan ? Array.from(badan.rows) : [];
+
+            if (baris.length <= 8) {
+                wadah.classList.remove('is-scrollable');
+                wadah.style.maxHeight = '';
+                wadah.style.overflowY = '';
+                wadah.removeAttribute('tabindex');
+                return;
+            }
+
+            wadah.style.overflowY = 'scroll';
+            wadah.style.maxHeight = 'none';
+            var tinggiMaksimal = tabel.tHead ? tabel.tHead.getBoundingClientRect().height : 0;
+            baris.slice(0, 8).forEach(function (item) {
+                tinggiMaksimal += item.getBoundingClientRect().height;
+            });
+            var gayaWadah = window.getComputedStyle(wadah);
+            tinggiMaksimal += parseFloat(gayaWadah.borderTopWidth) + parseFloat(gayaWadah.borderBottomWidth);
+            wadah.style.maxHeight = Math.ceil(tinggiMaksimal) + 'px';
+            wadah.classList.add('is-scrollable');
+            wadah.tabIndex = 0;
+        });
+    };
+
+    if (document.querySelector('[data-scroll-after-eight]')) {
+        window.requestAnimationFrame(perbaruiGulirTransaksi);
+        window.addEventListener('resize', perbaruiGulirTransaksi);
+    }
+
+    // ---- Filter riwayat otomatis saat pilihan berubah ----
+    document.querySelectorAll('[data-auto-filter]').forEach(function (form) {
+        form.addEventListener('change', function (event) {
+            if (event.target.matches('select')) {
+                form.submit();
+            }
+        });
+    });
+
     // ---- Pencarian menu langsung tanpa memuat ulang halaman ----
     var formCariMenu = document.getElementById('cari-menu');
     var inputCariMenu = document.getElementById('q');
@@ -81,7 +124,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var templateGambar = document.createElement('template');
             templateGambar.innerHTML = menu.gambar;
-            kartu.appendChild(templateGambar.content.firstElementChild);
+            if (menu.tersedia) {
+                var tombolGambar = document.createElement('button');
+                tombolGambar.type = 'submit';
+                tombolGambar.className = 'menu-add-image';
+                tombolGambar.setAttribute('form', 'form-pesanan');
+                tombolGambar.name = 'aksi';
+                tombolGambar.value = 'tambah:' + menu.id;
+                tombolGambar.setAttribute('aria-label', 'Tambah ' + menu.nama + ' ke pesanan');
+                tombolGambar.appendChild(templateGambar.content.firstElementChild);
+
+                var ikonTambah = document.createElement('span');
+                ikonTambah.className = 'menu-add-image__icon';
+                ikonTambah.setAttribute('aria-hidden', 'true');
+                ikonTambah.textContent = '+';
+                tombolGambar.appendChild(ikonTambah);
+                kartu.appendChild(tombolGambar);
+            } else {
+                kartu.appendChild(templateGambar.content.firstElementChild);
+            }
 
             if (menu.jumlah_dipilih) {
                 var tandaDipilih = document.createElement('span');
@@ -106,18 +167,6 @@ document.addEventListener('DOMContentLoaded', function () {
             harga.textContent = formatHarga(menu.harga);
             baris.appendChild(harga);
 
-            if (menu.tersedia) {
-                var tombolTambah = document.createElement('button');
-                tombolTambah.type = 'submit';
-                tombolTambah.className = 'plus';
-                tombolTambah.setAttribute('form', 'form-pesanan');
-                tombolTambah.name = 'aksi';
-                tombolTambah.value = 'tambah:' + menu.id;
-                tombolTambah.setAttribute('aria-label', 'Tambah ' + menu.nama);
-                tombolTambah.textContent = '+';
-                baris.appendChild(tombolTambah);
-            }
-
             isi.appendChild(kategori);
             isi.appendChild(nama);
             isi.appendChild(baris);
@@ -127,6 +176,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var tampilkanHalaman = function (data, opsi) {
             gridMenu.replaceChildren();
+            gridMenu.classList.toggle('grid-all', opsi.kategori === 'Semua');
+            navigasiHalaman.hidden = opsi.kategori === 'Semua';
             if (data.menu.length) {
                 data.menu.forEach(function (menu) {
                     gridMenu.appendChild(buatKartuMenu(menu));
@@ -251,24 +302,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         perbaruiTautanFilter();
-    }
-
-    // ---- Tipe pesanan: tampilkan meja hanya untuk makan di tempat ----
-    var pilihanTipe = document.querySelectorAll('[data-tipe]');
-    var bagianMeja = document.getElementById('pilih-meja');
-    var pilihanMeja = document.getElementById('meja');
-    if (pilihanTipe.length && bagianMeja && pilihanMeja) {
-        var perbaruiPilihanMeja = function () {
-            var tipeTerpilih = document.querySelector('[data-tipe]:checked');
-            var bungkus = tipeTerpilih && tipeTerpilih.value === 'Bungkus';
-            bagianMeja.hidden = bungkus;
-            pilihanMeja.disabled = bungkus;
-        };
-
-        pilihanTipe.forEach(function (pilihan) {
-            pilihan.addEventListener('change', perbaruiPilihanMeja);
-        });
-        perbaruiPilihanMeja();
     }
 
     // ---- Cetak laporan dan struk ----

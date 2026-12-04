@@ -5,27 +5,36 @@
  *   tambah:ID  -> jumlah menu +1
  *   kurang:ID  -> jumlah menu -1 (hilang jika 0)
  *   hapus:ID   -> buang menu dari keranjang
- *   simpan     -> hanya menyimpan opsi pesanan
- *   bayar      -> simpan opsi lalu ke halaman pembayaran
+ *   simpan     -> menyimpan opsi dan catatan menu
+ *   bayar      -> menyimpan opsi lalu ke halaman pembayaran
  */
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_login();
 wajib_post('kasir/index.php');
 
-/* ---------- 1. Simpan opsi pesanan (tipe, meja, catatan, metode) ---------- */
+/* ---------- 1. Simpan opsi pesanan dan catatan per menu ---------- */
 $opsi = opsi_pesanan();
 $tipe = $_POST['tipe'] ?? $opsi['tipe'];
 $opsi['tipe'] = in_array($tipe, ['Makan di tempat', 'Bungkus'], true) ? $tipe : 'Makan di tempat';
 
-$meja = $_POST['meja'] ?? $opsi['meja'];
-$opsi['meja'] = preg_match('/^Meja 0[1-8]$/', $meja) ? $meja : 'Meja 01';
-
 $metode = $_POST['metode'] ?? $opsi['metode'];
 $opsi['metode'] = in_array($metode, ['Tunai', 'QRIS'], true) ? $metode : 'Tunai';
 
-$opsi['catatan'] = mb_substr(trim($_POST['catatan'] ?? $opsi['catatan']), 0, 255);
+unset($opsi['catatan'], $opsi['meja']);
 $_SESSION['opsi'] = $opsi;
+
+$catatanMenuPost = $_POST['catatan_menu'] ?? [];
+if (!is_array($catatanMenuPost)) {
+    $catatanMenuPost = [];
+}
+$_SESSION['catatan_menu'] = is_array($_SESSION['catatan_menu'] ?? null) ? $_SESSION['catatan_menu'] : [];
+foreach ($_SESSION['keranjang'] ?? [] as $menuId => $qty) {
+    $menuId = (int)$menuId;
+    if (array_key_exists($menuId, $catatanMenuPost) && is_string($catatanMenuPost[$menuId])) {
+        $_SESSION['catatan_menu'][$menuId] = mb_substr(trim($catatanMenuPost[$menuId]), 0, 255);
+    }
+}
 
 /* ---------- 2. Jalankan aksi ---------- */
 [$aksi, $id] = array_pad(explode(':', $_POST['aksi'] ?? '', 2), 2, '0');
@@ -49,12 +58,14 @@ switch ($aksi) {
             $_SESSION['keranjang'][$id]--;
             if ($_SESSION['keranjang'][$id] <= 0) {
                 unset($_SESSION['keranjang'][$id]);
+                unset($_SESSION['catatan_menu'][$id]);
             }
         }
         break;
 
     case 'hapus':
         unset($_SESSION['keranjang'][$id]);
+        unset($_SESSION['catatan_menu'][$id]);
         break;
 
     case 'simpan':

@@ -20,7 +20,7 @@ $stok = $pdo->query('SELECT COUNT(*) FILTER (WHERE tersedia) AS ada, COUNT(*) FI
 $menu_ada   = (int)$stok['ada'];
 $menu_habis = (int)$stok['habis'];
 
-// 6 menu dengan jumlah terjual terbanyak, 6 transaksi terbaru, daftar menu habis
+// 6 menu terlaris, seluruh transaksi hari ini, dan daftar menu habis
 $terlaris = $pdo->query(
     'SELECT nama, kategori, harga, foto, terjual
      FROM view_menu_terlaris
@@ -30,7 +30,10 @@ $terlaris = $pdo->query(
 )->fetchAll();
 $terbaru = $pdo->query(
     'SELECT kode, tanggal, tipe, total, metode
-     FROM view_pesanan_aktif ORDER BY id DESC LIMIT 6'
+     FROM view_pesanan_aktif
+     WHERE tanggal >= CURRENT_DATE
+       AND tanggal < CURRENT_DATE + INTERVAL \'1 day\'
+     ORDER BY id DESC'
 )->fetchAll();
 $daftar_habis = $pdo->query(
     'SELECT nama FROM menu WHERE NOT tersedia AND dihapus_pada IS NULL ORDER BY nama'
@@ -106,12 +109,13 @@ require __DIR__ . '/includes/header.php';
     <!-- Transaksi terbaru -->
     <section class="card" aria-labelledby="judul-terbaru">
         <div class="baris" style="padding:18px">
-            <h2 id="judul-terbaru" class="judul-kartu">Transaksi Terbaru</h2>
+            <h2 id="judul-terbaru" class="judul-kartu">Transaksi Hari Ini</h2>
             <a class="link-or" href="<?= url('riwayat/list.php') ?>">Lihat riwayat ↗</a>
         </div>
-        <div class="scroll-x">
+        <div class="scroll-x scroll-after-eight" data-scroll-after-eight
+             aria-label="Transaksi hari ini, gulir untuk melihat transaksi lainnya">
             <table class="rs">
-                <caption class="sr-only">Lima transaksi terbaru</caption>
+                <caption class="sr-only">Transaksi hari ini, terbaru di atas</caption>
                 <thead>
                     <tr class="mut sm">
                         <th scope="col">No. pesanan</th><th scope="col">Layanan</th>
@@ -132,7 +136,7 @@ require __DIR__ . '/includes/header.php';
                     </tr>
                 <?php endforeach; ?>
                 <?php if (!$terbaru): ?>
-                    <tr><td colspan="5" class="mut">Belum ada transaksi.</td></tr>
+                    <tr><td colspan="5" class="mut">Belum ada transaksi hari ini.</td></tr>
                 <?php endif; ?>
                 </tbody>
             </table>

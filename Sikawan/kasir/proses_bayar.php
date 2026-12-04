@@ -14,7 +14,7 @@ wajib_post('kasir/index.php');
 $opsi = opsi_pesanan();
 $metode = $opsi['metode'];     // 'Tunai' atau 'QRIS'
 $tipe = $opsi['tipe'] === 'Bungkus' ? 'Bungkus' : 'Dine-in';
-$meja = $tipe === 'Bungkus' ? null : $opsi['meja'];
+$meja = null;
 $tahapCheckout = 'memulai transaksi database';
 
 try {
@@ -48,11 +48,11 @@ try {
          kasir AS (
              SELECT id, nama FROM users WHERE id = ?
          )
-         INSERT INTO pesanan (id, kode, tipe, meja, metode, subtotal, pajak, total, uang_diterima, catatan, kasir_id, kasir_nama)
+         INSERT INTO pesanan (id, kode, tipe, meja, metode, subtotal, pajak, total, uang_diterima, kasir_id, kasir_nama)
          OVERRIDING SYSTEM VALUE
          SELECT nomor.id,
                 'ORD-' || lpad(nomor.id::text, GREATEST(4, length(nomor.id::text)), '0'),
-                ?, ?, ?, ?, ?, ?, ?, ?, kasir.id, kasir.nama
+                ?, ?, ?, ?, ?, ?, ?, kasir.id, kasir.nama
          FROM nomor CROSS JOIN kasir
          RETURNING id"
     );
@@ -60,7 +60,6 @@ try {
         user_login()['id'],
         $tipe, $meja, $metode,
         $k['subtotal'], $k['pajak'], $total, $uang,
-        $opsi['catatan'] !== '' ? $opsi['catatan'] : null,
     ]);
     $idTersimpan = $st->fetchColumn();
     if ($idTersimpan === false) {
@@ -69,10 +68,18 @@ try {
     $pesanan_id = (int)$idTersimpan;
 
     $tahapCheckout = 'menyimpan item pesanan';
-    $item = $pdo->prepare('INSERT INTO pesanan_item (pesanan_id, menu_id, nama, harga, qty) VALUES (?, ?, ?, ?, ?)');
+    $item = $pdo->prepare('INSERT INTO pesanan_item (pesanan_id, menu_id, nama, harga, qty, catatan) VALUES (?, ?, ?, ?, ?, ?)');
     foreach ($k['baris'] as $b) {
         // Nama & harga disalin agar struk lama tidak berubah kalau menu diedit
-        $item->execute([$pesanan_id, $b['menu']['id'], $b['menu']['nama'], $b['menu']['harga'], $b['qty']]);
+        $catatan = $_SESSION['catatan_menu'][$b['menu']['id']] ?? '';
+        $item->execute([
+            $pesanan_id,
+            $b['menu']['id'],
+            $b['menu']['nama'],
+            $b['menu']['harga'],
+            $b['qty'],
+            $catatan !== '' ? $catatan : null,
+        ]);
     }
 
     $tahapCheckout = 'menyelesaikan transaksi database';
@@ -114,7 +121,8 @@ try {
 
 /* ---------- 3. Bersihkan keranjang, tampilkan struk ---------- */
 $_SESSION['keranjang'] = [];
-$_SESSION['opsi']['catatan'] = '';
+$_SESSION['catatan_menu'] = [];
+unset($_SESSION['opsi']['catatan']);
 $urlStruk = 'riwayat/struk.php?id=' . $pesanan_id . '&baru=1';
 if ($metode === 'QRIS') {
     $urlStruk .= '&print=1';

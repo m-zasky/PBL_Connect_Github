@@ -45,16 +45,29 @@ CREATE TABLE IF NOT EXISTS pesanan (
     kasir_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
     kasir_nama    VARCHAR(50) NOT NULL,
     dihapus_pada  TIMESTAMP,
-    dihapus_oleh  INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (
-        (tipe = 'Bungkus' AND meja IS NULL)
-        OR (tipe = 'Dine-in' AND meja IS NOT NULL)
-    )
+    dihapus_oleh  INTEGER REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Menyesuaikan instalasi lama yang sebelumnya memakai VARCHAR(12).
 ALTER TABLE pesanan
     ALTER COLUMN kode TYPE VARCHAR(20);
+
+-- Nomor meja tidak lagi wajib pada pesanan dine-in; kolom dipertahankan
+-- untuk data transaksi lama.
+DO $$
+DECLARE
+    batas_meja RECORD;
+BEGIN
+    FOR batas_meja IN
+        SELECT conname
+        FROM pg_constraint
+        WHERE conrelid = 'pesanan'::regclass
+          AND contype = 'c'
+          AND pg_get_constraintdef(oid) ILIKE '%meja%'
+    LOOP
+        EXECUTE format('ALTER TABLE pesanan DROP CONSTRAINT %I', batas_meja.conname);
+    END LOOP;
+END $$;
 
 CREATE INDEX IF NOT EXISTS ix_pesanan_aktif_tanggal
     ON pesanan (tanggal DESC)
@@ -66,8 +79,12 @@ CREATE TABLE IF NOT EXISTS pesanan_item (
     menu_id    INTEGER REFERENCES menu(id) ON DELETE SET NULL,
     nama       VARCHAR(40) NOT NULL,
     harga      INTEGER NOT NULL CHECK (harga >= 0),
-    qty        INTEGER NOT NULL CHECK (qty > 0)
+    qty        INTEGER NOT NULL CHECK (qty > 0),
+    catatan    VARCHAR(255)
 );
+
+ALTER TABLE pesanan_item
+    ADD COLUMN IF NOT EXISTS catatan VARCHAR(255);
 
 CREATE INDEX IF NOT EXISTS ix_pesanan_item_pesanan_id
     ON pesanan_item (pesanan_id);

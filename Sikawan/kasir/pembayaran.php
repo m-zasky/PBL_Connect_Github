@@ -42,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
         </div>
         <div class="page-meta">
             <span>♧</span>
-            <span><?= $opsi['tipe'] === 'Bungkus' ? 'Bungkus' : 'Dine-in · ' . e($opsi['meja']) ?></span>
+            <span><?= e(label_layanan($opsi)) ?></span>
         </div>
     </div>
 
@@ -57,6 +57,9 @@ require __DIR__ . '/../includes/header.php';
                         <span><?= $b['qty'] ?> × <?= e($b['menu']['nama']) ?></span>
                         <strong><?= rupiah($b['jumlah']) ?></strong>
                     </div>
+                    <?php if (!empty($_SESSION['catatan_menu'][$b['menu']['id']])): ?>
+                        <div class="sm mut">Catatan: <?= e($_SESSION['catatan_menu'][$b['menu']['id']]) ?></div>
+                    <?php endif; ?>
                 <?php endforeach; ?>
                 <div class="cash-row">
                     <span>Subtotal</span>
@@ -130,6 +133,9 @@ require __DIR__ . '/../includes/header.php';
                                 <span><?= $b['qty'] ?> × <?= e($b['menu']['nama']) ?></span>
                                 <strong><?= rupiah($b['jumlah']) ?></strong>
                             </div>
+                            <?php if (!empty($_SESSION['catatan_menu'][$b['menu']['id']])): ?>
+                                <div class="summary-line summary-line--muted"><span>Catatan: <?= e($_SESSION['catatan_menu'][$b['menu']['id']]) ?></span></div>
+                            <?php endif; ?>
                         <?php endforeach; ?>
 
                         <div class="summary-line summary-line--muted">

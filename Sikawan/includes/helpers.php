@@ -259,16 +259,18 @@ function ikon_tab(string $kunci): string
 /* ------------------------------------------------------------
    KERANJANG & OPSI PESANAN (disimpan di session)
    $_SESSION['keranjang'] = [ id_menu => jumlah ]
-   $_SESSION['opsi']      = tipe, meja, catatan, metode
+   $_SESSION['opsi']      = tipe, metode
+   $_SESSION['catatan_menu'] = [id_menu => catatan]
    ------------------------------------------------------------ */
 
 /** Opsi pesanan saat ini, dengan nilai default. */
 function opsi_pesanan(): array
 {
     $opsi = array_merge(
-        ['tipe' => 'Makan di tempat', 'meja' => 'Meja 01', 'catatan' => '', 'metode' => 'Tunai'],
+        ['tipe' => 'Makan di tempat', 'metode' => 'Tunai'],
         $_SESSION['opsi'] ?? []
     );
+    unset($opsi['meja']);
     // Metode bayar yang tersedia hanya Tunai dan QRIS
     if (!in_array($opsi['metode'], ['Tunai', 'QRIS'], true)) {
         $opsi['metode'] = 'Tunai';
@@ -304,6 +306,7 @@ function keranjang_detail(PDO $pdo, bool $kunciBaris = false): array
         foreach ($keranjang as $id => $qty) {
             if (!isset($menu[$id]) || !$menu[$id]['tersedia'] || $menu[$id]['dihapus_pada'] !== null) {
                 unset($_SESSION['keranjang'][$id]);   // menu hilang / habis / sudah dihapus
+                unset($_SESSION['catatan_menu'][$id]);
                 continue;
             }
             $jumlah   = (int)$qty * (int)$menu[$id]['harga'];
@@ -317,10 +320,10 @@ function keranjang_detail(PDO $pdo, bool $kunciBaris = false): array
     return ['baris' => $baris, 'item' => $item, 'subtotal' => $subtotal, 'pajak' => $pajak, 'total' => $subtotal + $pajak];
 }
 
-/** Label lokasi pesanan: "Bungkus" atau nama meja. */
+/** Label layanan pesanan. */
 function label_layanan(array $opsi): string
 {
-    return $opsi['tipe'] === 'Bungkus' ? 'Bungkus' : $opsi['meja'];
+    return $opsi['tipe'] === 'Bungkus' ? 'Bungkus' : 'Makan di tempat';
 }
 
 /* ------------------------------------------------------------

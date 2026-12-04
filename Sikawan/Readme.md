@@ -31,6 +31,7 @@ $env:DB_SSLMODE = "require"
 ```
 
 Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) satu kali pada database kosong. Skrip ini tidak menghapus tabel atau data. `CREATE TABLE IF NOT EXISTS` bukan pengganti migrasi untuk mengubah skema database yang sudah berjalan.
+Untuk database yang sudah digunakan, jalankan ulang skrip tersebut agar kolom catatan per menu ditambahkan ke `pesanan_item` dan pesanan **Makan di tempat** dapat dibuat tanpa nomor meja.
 
 ### View laporan
 
@@ -73,7 +74,7 @@ Sikawan membantu Admin mengelola menu dan Kasir mencatat pembayaran pesanan waru
 1. Admin atau Kasir membuka halaman login dan mengisi username serta password.
 2. Aplikasi mencocokkan username, memverifikasi password, dan memastikan peran akun adalah Admin atau Kasir.
 3. Jika tidak valid, aplikasi menampilkan pesan gagal dan pengguna dapat mencoba lagi. Jika valid, aplikasi membuat sesi login dan menampilkan beranda.
-4. Beranda menampilkan ringkasan penjualan hari ini, transaksi terbaru, menu terlaris, serta menu yang habis.
+4. Beranda menampilkan ringkasan penjualan dan transaksi hari ini, menu terlaris, serta menu yang habis. Daftar transaksi dan riwayat menampilkan hingga delapan baris sebelum dapat digulir.
 
 ### 2. Pengelolaan menu oleh Admin
 
@@ -85,7 +86,7 @@ Sikawan membantu Admin mengelola menu dan Kasir mencatat pembayaran pesanan waru
 ### 3. Transaksi oleh Kasir
 
 1. Kasir membuka **Mode Kasir**, lalu memilih menu yang tersedia dan mengatur jumlahnya di keranjang.
-2. Kasir memilih layanan **Makan di tempat** atau **Bungkus**. Untuk makan di tempat, pilih meja; Kasir juga dapat menambahkan catatan.
+2. Kasir memilih layanan **Makan di tempat** atau **Bungkus** tanpa memilih meja; Kasir dapat menambahkan catatan untuk setiap menu.
 3. Aplikasi menghitung subtotal, pajak 10%, dan total tagihan. Kasir memilih pembayaran **Tunai** atau **QRIS**.
 4. Untuk Tunai, Kasir memasukkan uang yang diterima; jumlahnya harus berupa angka bulat dan sekurangnya sama dengan total. Kembalian ditampilkan kepada Kasir.
 5. Untuk QRIS, halaman pembayaran menampilkan QRIS. Kasir mengonfirmasi pembayaran telah diterima sebelum mengirim penyelesaian transaksi.
@@ -97,5 +98,5 @@ Sikawan membantu Admin mengelola menu dan Kasir mencatat pembayaran pesanan waru
 
 ### 4. Riwayat dan laporan
 
-1. Admin dan Kasir dapat melihat riwayat transaksi aktif, membuka struk, dan mencetak laporan.
+1. Admin dapat melihat semua transaksi atau memfilter transaksi aktif berdasarkan hari ini, minggu ini, atau bulan tertentu (Januari–Desember). Pilihan filter langsung memperbarui rekap dan isi laporan cetak. Kasir hanya dapat melihat semua transaksi dan membuka struk; cetak laporan berdasarkan filter hanya tersedia untuk Admin.
 2. Hanya Admin yang dapat mengosongkan riwayat dari tampilan. Tindakan ini menandai transaksi sebagai dihapus; data tetap tersimpan di database.

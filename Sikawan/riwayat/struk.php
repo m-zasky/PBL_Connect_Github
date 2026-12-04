@@ -24,7 +24,7 @@ if (!$p) {
 }
 
 $st = $pdo->prepare(
-    'SELECT id, nama, harga, qty FROM pesanan_item WHERE pesanan_id = ? ORDER BY id'
+    'SELECT id, nama, harga, qty, catatan FROM pesanan_item WHERE pesanan_id = ? ORDER BY id'
 );
 $st->execute([$id]);
 $items = $st->fetchAll();
@@ -32,6 +32,23 @@ $items = $st->fetchAll();
 $baru     = isset($_GET['baru']);
 $autoPrint = $baru && $p['metode'] === 'QRIS' && isset($_GET['print']);
 $kembalian = max(0, (int)$p['uang_diterima'] - (int)$p['total']);
+$periodeInput = $_GET['periode'] ?? '';
+$periodeRiwayat = in_array($periodeInput, ['semua', 'hari', 'minggu', 'bulan'], true)
+    ? $periodeInput
+    : 'semua';
+$bulanInput = $_GET['bulan'] ?? date('n');
+$bulanRiwayat = is_string($bulanInput) || is_int($bulanInput)
+    ? filter_var($bulanInput, FILTER_VALIDATE_INT)
+    : false;
+if ($bulanRiwayat === false || $bulanRiwayat < 1 || $bulanRiwayat > 12) {
+    $bulanRiwayat = (int)date('n');
+}
+$urlSelesai = $baru
+    ? url('kasir/index.php')
+    : url('riwayat/list.php?' . http_build_query([
+        'periode' => $periodeRiwayat,
+        'bulan' => $bulanRiwayat,
+    ]));
 
 /** Satu baris struk: kiri-kanan. */
 function baris_struk(string $kiri, string $kanan, string $kelas = ''): string
@@ -91,6 +108,9 @@ require __DIR__ . '/../includes/header.php';
                         <span><?= e($i['nama']) ?> × <?= (int)$i['qty'] ?></span>
                         <strong><?= rupiah((int)$i['qty'] * (int)$i['harga']) ?></strong>
                     </div>
+                    <?php if ($i['catatan']): ?>
+                        <div class="summary-line summary-line--muted"><span>Catatan: <?= e($i['catatan']) ?></span></div>
+                    <?php endif; ?>
                 <?php endforeach; ?>
 
                 <div class="summary-line summary-line--muted">
@@ -114,7 +134,7 @@ require __DIR__ . '/../includes/header.php';
 
             <div class="form-actions" style="justify-content:stretch;">
                 <button type="button" class="btn btn--ghost" data-cetak style="flex:1">Cetak Struk</button>
-                <a class="btn" style="flex:1" href="<?= url($baru ? 'kasir/index.php' : 'riwayat/list.php') ?>">Selesai</a>
+                <a class="btn" style="flex:1" href="<?= e($urlSelesai) ?>">Selesai</a>
             </div>
         </aside>
     </div>
@@ -133,6 +153,7 @@ require __DIR__ . '/../includes/header.php';
     <?php foreach ($items as $i): ?>
         <div><?= e($i['nama']) ?></div>
         <?= baris_struk($i['qty'] . ' x ' . rupiah($i['harga']), rupiah($i['qty'] * $i['harga'])) ?>
+        <?php if ($i['catatan']): ?><div>Catatan: <?= e($i['catatan']) ?></div><?php endif; ?>
     <?php endforeach; ?>
     <hr>
     <?= baris_struk('Subtotal', rupiah($p['subtotal'])) ?>
@@ -145,7 +166,7 @@ require __DIR__ . '/../includes/header.php';
         <?= baris_struk('Kembali', rupiah($kembalian)) ?>
     <?php endif; ?>
     <?php if ($p['catatan']): ?>
-        <hr><div>Catatan: <?= e($p['catatan']) ?></div>
+        <hr><div>Catatan pesanan lama: <?= e($p['catatan']) ?></div>
     <?php endif; ?>
     <hr>
     <div class="teks-tengah">Terima kasih, ditunggu kembali!</div>
