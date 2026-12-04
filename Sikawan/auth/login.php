@@ -91,14 +91,14 @@ $base     = '../';
                 </div>
             </div>
 
-            <div class="login__baris">
+            <!-- <div class="login__baris">
                 <label class="cek">
                     <input type="checkbox" name="ingat" checked>
                     <span class="cek__kotak" aria-hidden="true"></span>
                     Ingat saya
                 </label>
                 <a href="#bantuan" class="link-bantuan">Lupa password?</a>
-            </div>
+            </div> -->
 
             <button type="submit" class="tombol">
                 Masuk Sistem
@@ -106,12 +106,12 @@ $base     = '../';
             </button>
         </form>
 
-        <p class="login__bantuan" id="bantuan">
+        <!-- <p class="login__bantuan" id="bantuan">
             Kendala masuk? <a href="#bantuan" class="link-bantuan">Hubungi pengelola.</a>
         </p>
         <p class="login__catatan" id="catatan-bantuan" hidden>
             Silakan minta pengelola (admin) untuk mengatur ulang password Anda.
-        </p>
+        </p> -->
     </section>
 
     <p class="login__footer"><small>©Warung Sambel Orek Tugu 17</small></p>
