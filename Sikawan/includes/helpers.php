@@ -266,11 +266,14 @@ function ikon_tab(string $kunci): string
 /** Opsi pesanan saat ini, dengan nilai default. */
 function opsi_pesanan(): array
 {
+    $opsiSesi = $_SESSION['opsi'] ?? [];
+    if (!is_array($opsiSesi)) {
+        $opsiSesi = [];
+    }
     $opsi = array_merge(
         ['tipe' => 'Makan di tempat', 'metode' => 'Tunai'],
-        $_SESSION['opsi'] ?? []
+        array_intersect_key($opsiSesi, ['tipe' => true, 'metode' => true])
     );
-    unset($opsi['meja']);
     // Metode bayar yang tersedia hanya Tunai dan QRIS
     if (!in_array($opsi['metode'], ['Tunai', 'QRIS'], true)) {
         $opsi['metode'] = 'Tunai';

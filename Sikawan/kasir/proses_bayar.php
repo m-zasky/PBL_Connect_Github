@@ -14,7 +14,6 @@ wajib_post('kasir/index.php');
 $opsi = opsi_pesanan();
 $metode = $opsi['metode'];     // 'Tunai' atau 'QRIS'
 $tipe = $opsi['tipe'] === 'Bungkus' ? 'Bungkus' : 'Dine-in';
-$meja = null;
 $tahapCheckout = 'memulai transaksi database';
 
 try {
@@ -48,17 +47,17 @@ try {
          kasir AS (
              SELECT id, nama FROM users WHERE id = ?
          )
-         INSERT INTO pesanan (id, kode, tipe, meja, metode, subtotal, pajak, total, uang_diterima, kasir_id, kasir_nama)
+         INSERT INTO pesanan (id, kode, tipe, metode, subtotal, pajak, total, uang_diterima, kasir_id, kasir_nama)
          OVERRIDING SYSTEM VALUE
          SELECT nomor.id,
                 'ORD-' || lpad(nomor.id::text, GREATEST(4, length(nomor.id::text)), '0'),
-                ?, ?, ?, ?, ?, ?, ?, kasir.id, kasir.nama
+                ?, ?, ?, ?, ?, ?, kasir.id, kasir.nama
          FROM nomor CROSS JOIN kasir
          RETURNING id"
     );
     $st->execute([
         user_login()['id'],
-        $tipe, $meja, $metode,
+        $tipe, $metode,
         $k['subtotal'], $k['pajak'], $total, $uang,
     ]);
     $idTersimpan = $st->fetchColumn();

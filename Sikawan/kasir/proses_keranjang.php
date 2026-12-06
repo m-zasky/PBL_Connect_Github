@@ -21,7 +21,7 @@ $opsi['tipe'] = in_array($tipe, ['Makan di tempat', 'Bungkus'], true) ? $tipe : 
 $metode = $_POST['metode'] ?? $opsi['metode'];
 $opsi['metode'] = in_array($metode, ['Tunai', 'QRIS'], true) ? $metode : 'Tunai';
 
-unset($opsi['catatan'], $opsi['meja']);
+unset($opsi['catatan']);
 $_SESSION['opsi'] = $opsi;
 
 $catatanMenuPost = $_POST['catatan_menu'] ?? [];

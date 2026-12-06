@@ -30,8 +30,7 @@ $env:DB_PASSWORD = "password-database"
 $env:DB_SSLMODE = "require"
 ```
 
-Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) satu kali pada database kosong. Skrip ini tidak menghapus tabel atau data. `CREATE TABLE IF NOT EXISTS` bukan pengganti migrasi untuk mengubah skema database yang sudah berjalan.
-Untuk database yang sudah digunakan, jalankan ulang skrip tersebut agar kolom catatan per menu ditambahkan ke `pesanan_item` dan pesanan **Makan di tempat** dapat dibuat tanpa nomor meja.
+Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) pada database kosong atau untuk memperbarui skema database yang sudah digunakan. Skrip aman dijalankan berulang kali; data transaksi tetap dipertahankan selain nilai meja lama yang dihapus bersama kolomnya.
 
 ### View laporan
 
@@ -86,7 +85,7 @@ Sikawan membantu Admin mengelola menu dan Kasir mencatat pembayaran pesanan waru
 ### 3. Transaksi oleh Kasir
 
 1. Kasir membuka **Mode Kasir**, lalu memilih menu yang tersedia dan mengatur jumlahnya di keranjang.
-2. Kasir memilih layanan **Makan di tempat** atau **Bungkus** tanpa memilih meja; Kasir dapat menambahkan catatan untuk setiap menu.
+2. Kasir memilih layanan **Makan di tempat** atau **Bungkus**; Kasir dapat menambahkan catatan untuk setiap menu.
 3. Aplikasi menghitung subtotal, pajak 10%, dan total tagihan. Kasir memilih pembayaran **Tunai** atau **QRIS**.
 4. Untuk Tunai, Kasir memasukkan uang yang diterima; jumlahnya harus berupa angka bulat dan sekurangnya sama dengan total. Kembalian ditampilkan kepada Kasir.
 5. Untuk QRIS, halaman pembayaran menampilkan QRIS. Kasir mengonfirmasi pembayaran telah diterima sebelum mengirim penyelesaian transaksi.

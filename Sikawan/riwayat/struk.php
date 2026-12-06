@@ -12,7 +12,7 @@ require_login();
 $id = (int)($_GET['id'] ?? 0);
 
 $st = $pdo->prepare(
-    'SELECT id, kode, tanggal, kasir_nama, tipe, meja, subtotal, pajak, total,
+    'SELECT id, kode, tanggal, kasir_nama, tipe, subtotal, pajak, total,
             metode, uang_diterima, catatan
      FROM view_pesanan_aktif WHERE id = ?'
 );
@@ -148,7 +148,7 @@ require __DIR__ . '/../includes/header.php';
     <?= baris_struk('No', $p['kode']) ?>
     <?= baris_struk('Tanggal', date('j M Y H:i', strtotime($p['tanggal']))) ?>
     <?= baris_struk('Kasir', $p['kasir_nama']) ?>
-    <?= baris_struk('Layanan', $p['tipe'] . ($p['meja'] ? ' - ' . $p['meja'] : '')) ?>
+    <?= baris_struk('Layanan', $p['tipe']) ?>
     <hr>
     <?php foreach ($items as $i): ?>
         <div><?= e($i['nama']) ?></div>
