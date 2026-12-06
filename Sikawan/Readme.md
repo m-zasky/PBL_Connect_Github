@@ -30,7 +30,7 @@ $env:DB_PASSWORD = "password-database"
 $env:DB_SSLMODE = "require"
 ```
 
-Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) pada database kosong atau untuk memperbarui skema database yang sudah digunakan. Skrip aman dijalankan berulang kali; data transaksi tetap dipertahankan selain nilai meja lama yang dihapus bersama kolomnya.
+Jalankan [database/db_sikawan.sql](./database/db_sikawan.sql) pada database kosong atau untuk memperbarui skema database yang sudah digunakan. Skrip aman dijalankan berulang kali; kategori menu lama `Makanan` akan diubah menjadi `Lauk`, data transaksi tetap dipertahankan, dan nilai meja lama dihapus bersama kolomnya.
 
 ### View laporan
 

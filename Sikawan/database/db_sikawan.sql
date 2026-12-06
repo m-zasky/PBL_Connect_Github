@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS menu (
     id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nama         VARCHAR(40) NOT NULL CHECK (BTRIM(nama) <> ''),
     kategori     VARCHAR(10) NOT NULL
-                 CHECK (kategori IN ('Makanan', 'Minuman', 'Snack', 'Paket')),
+                 CHECK (kategori IN ('Lauk', 'Minuman', 'Snack', 'Paket')),
     harga        INTEGER NOT NULL CHECK (harga >= 500 AND harga <= 1000000 AND harga % 500 = 0),
     foto         VARCHAR(100),
     terjual      INTEGER NOT NULL DEFAULT 0 CHECK (terjual >= 0),
@@ -32,6 +32,17 @@ CREATE TABLE IF NOT EXISTS menu (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_menu_nama_aktif
     ON menu (LOWER(nama))
     WHERE dihapus_pada IS NULL;
+
+-- Ubah kategori lama "Makanan" menjadi "Lauk" dan perbarui batasan kategori.
+ALTER TABLE menu DROP CONSTRAINT IF EXISTS menu_kategori_check;
+
+UPDATE menu
+SET kategori = 'Lauk'
+WHERE kategori = 'Makanan';
+
+ALTER TABLE menu
+    ADD CONSTRAINT menu_kategori_check
+    CHECK (kategori IN ('Lauk', 'Minuman', 'Snack', 'Paket'));
 
 -- 3. Tabel pesanan
 CREATE TABLE IF NOT EXISTS pesanan (
