@@ -106,11 +106,11 @@ require __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="qris-payment-card">
-                    <div class="qris-merchant">WARUNG SAMBEL OREK TUGU 17</div>
-                    <div class="qris-code">NMID: ID1020304050607</div>
+                    <div class="qris-merchant">WARUNG SAMBEL OREK</div>
+                    <div class="qris-code">NMID: ID1022205589115</div>
 
                     <div class="qris-qr-shell">
-                        <img src="<?= url('assets/img/qris/qris.png') ?>" alt="Kode QRIS Warung Sambel Orek Tugu 17">
+                        <img src="<?= url('assets/img/qris/QrisWarung.png') ?>" alt="Kode QRIS Warung Sambel Orek">
                     </div>
 
                     <div class="qris-total"><?= rupiah($total) ?></div>
