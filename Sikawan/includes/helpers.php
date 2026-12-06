@@ -23,7 +23,7 @@ if (session_status() === PHP_SESSION_NONE) {
    KONSTANTA
    ------------------------------------------------------------ */
 define('PAJAK_PERSEN', 10);
-define('KATEGORI', ['Makanan', 'Minuman', 'Snack', 'Paket']);
+define('KATEGORI', ['Lauk', 'Minuman', 'Snack', 'Paket']);
 
 // BASE_URL = alamat folder proyek terhadap root web server, contoh: /warung-sambel-orek
 // Dihitung otomatis supaya link tetap benar di folder mana pun proyek ditaruh.
@@ -111,7 +111,7 @@ function salam(): string
 function gambar_menu(array $m, string $kelas = 'im'): string
 {
     $fotoDefault = [
-        'Makanan' => 'ayam.jpg',
+        'Lauk' => 'ayam.jpg',
         'Minuman' => 'teh.jpg',
         'Snack' => 'pisang.jpg',
         'Paket' => 'nasi Goreng.jpg',
