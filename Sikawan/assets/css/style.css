@@ -3475,3 +3475,259 @@ footer {
         box-shadow: none
     }
 }
+
+/* ===== Halaman pembayaran tunai: muat satu layar, tanpa scroll (desktop/tablet) ===== */
+@media (min-width: 601px) {
+    html:has(.payment-page--cash),
+    body:has(.payment-page--cash) {
+        overflow: hidden;
+        height: 100%
+    }
+
+    body:has(.payment-page--cash) main {
+        padding-top: 0;
+        padding-bottom: 56px
+    }
+
+    .payment-page--cash {
+        margin-top: clamp(8px, 2vh, 20px)
+    }
+
+    .payment-page--cash .cash-payment-card {
+        padding: clamp(12px, 2.2vh, 22px) 24px
+    }
+
+    .payment-page--cash .cash-title {
+        font-size: clamp(18px, 2.8vh, 24px);
+        line-height: 1.2
+    }
+
+    .payment-page--cash .cash-row,
+    .payment-page--cash .cash-total-row {
+        padding: clamp(3px, .8vh, 8px) 0
+    }
+
+    .payment-page--cash .cash-total-row strong {
+        font-size: clamp(22px, 3.6vh, 32px)
+    }
+
+    .payment-page--cash .cash-payment-card .field-label {
+        margin-top: clamp(6px, 1.2vh, 12px);
+        margin-bottom: 4px;
+        display: block
+    }
+
+    .payment-page--cash .cash-payment-card .amount-input {
+        padding: clamp(8px, 1.6vh, 16px) 16px
+    }
+
+    .payment-page--cash .cash-quick-pay {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: clamp(6px, 1vh, 8px)
+    }
+
+    .payment-page--cash .cash-quick-pay .quick-pay__item {
+        padding: clamp(6px, 1.2vh, 11px) 6px
+    }
+
+    .payment-page--cash .change-row {
+        margin-top: clamp(8px, 1.4vh, 14px);
+        padding-bottom: clamp(6px, 1vh, 10px)
+    }
+
+    .payment-page--cash .cash-actions {
+        margin-top: clamp(6px, 1vh, 10px)
+    }
+}
+
+
+/* ===== Halaman pembayaran QRIS: muat satu layar, tanpa scroll (desktop/tablet) ===== */
+@media (min-width: 601px) {
+    html:has(.payment-page--qris),
+    body:has(.payment-page--qris) {
+        overflow: hidden;
+        height: 100%
+    }
+
+    body:has(.payment-page--qris) main {
+        padding-top: 0;
+        padding-bottom: 56px
+    }
+
+    .payment-page--qris {
+        margin-top: clamp(6px, 1.5vh, 14px)
+    }
+
+    .payment-page--qris .page-header {
+        margin-bottom: clamp(6px, 1.2vh, 14px)
+    }
+
+    .payment-page--qris .page-title {
+        font-size: clamp(18px, 3vh, 26px)
+    }
+
+    .payment-page--qris .page-subtitle {
+        margin-top: 2px
+    }
+
+    .payment-page--qris .panel-main {
+        padding: clamp(10px, 1.8vh, 20px)
+    }
+
+    .payment-page--qris .panel-title-row {
+        margin-bottom: clamp(6px, 1.2vh, 14px);
+        padding-bottom: clamp(6px, 1vh, 10px)
+    }
+
+    .payment-page--qris .panel-title-row h3 {
+        font-size: clamp(17px, 2.6vh, 22px)
+    }
+
+    .payment-page--qris .qris-qr-shell {
+        width: clamp(130px, 26vh, 200px);
+        height: clamp(130px, 26vh, 200px)
+    }
+
+    .payment-page--qris .qris-qr-shell img {
+        width: calc(100% - 16px);
+        height: calc(100% - 16px)
+    }
+
+    .payment-page--qris .qris-code {
+        margin-bottom: clamp(4px, 1vh, 10px)
+    }
+
+    .payment-page--qris .qris-total {
+        font-size: clamp(22px, 3.6vh, 32px);
+        margin-top: 2px
+    }
+
+    .payment-page--qris .qris-note {
+        margin-top: clamp(4px, 1vh, 12px)
+    }
+
+    .payment-page--qris .qris-sidebar .panel-summary {
+        padding: clamp(10px, 1.8vh, 20px)
+    }
+
+    .payment-page--qris .qris-sidebar .summary-line {
+        padding: clamp(4px, .9vh, 10px) 0
+    }
+
+    .payment-page--qris .summary-service {
+        padding: 2px 0 clamp(2px, .6vh, 8px)
+    }
+
+    .payment-page--qris .status-box {
+        padding-top: clamp(6px, 1.1vh, 14px);
+        padding-bottom: clamp(6px, 1.1vh, 14px);
+        min-height: 0
+    }
+
+    .payment-page--qris .qris-status-note {
+        margin: clamp(4px, .8vh, 10px) 0
+    }
+
+    .payment-page--qris .qris-sidebar .btn--full {
+        margin-top: clamp(6px, 1vh, 12px);
+        padding-top: clamp(8px, 1.4vh, 14px);
+        padding-bottom: clamp(8px, 1.4vh, 14px)
+    }
+}
+
+
+/* ===== Halaman struk / pembayaran berhasil: muat satu layar, tanpa scroll (desktop/tablet) ===== */
+@media screen and (min-width: 601px) {
+    html:has(.receipt-screen),
+    body:has(.receipt-screen) {
+        overflow: hidden;
+        height: 100%
+    }
+
+    body:has(.receipt-screen) main {
+        padding-top: 0;
+        padding-bottom: 56px
+    }
+
+    .receipt-screen {
+        margin-top: clamp(14px, 5vh, 50px)
+    }
+
+    .receipt-screen .page-meta {
+        display: none
+    }
+
+    .receipt-screen .page-header {
+        margin-bottom: clamp(6px, 1.2vh, 14px)
+    }
+
+    .receipt-screen .page-title {
+        font-size: clamp(22px, 4.2vh, 36px)
+    }
+
+    .receipt-screen .page-subtitle {
+        margin-top: 2px
+    }
+
+    .receipt-screen .panel-main,
+    .receipt-screen .panel-summary {
+        padding: clamp(10px, 1.8vh, 20px)
+    }
+
+    .receipt-screen .receipt-card {
+        padding: clamp(10px, 1.8vh, 18px)
+    }
+
+    .receipt-screen .receipt-status {
+        padding-bottom: clamp(6px, 1.2vh, 16px)
+    }
+
+    .receipt-screen .receipt-status__total {
+        margin-top: 2px;
+        font-size: clamp(20px, 3.4vh, 26px)
+    }
+
+    .receipt-screen .receipt-table {
+        margin-top: clamp(6px, 1.4vh, 18px);
+        gap: clamp(4px, 1vh, 12px)
+    }
+
+    .receipt-screen .receipt-row {
+        padding-bottom: clamp(4px, .9vh, 10px)
+    }
+
+    .receipt-screen .summary-line {
+        padding: clamp(4px, .9vh, 10px) 0
+    }
+
+    .receipt-screen .status-box {
+        padding-top: clamp(6px, 1.1vh, 14px);
+        padding-bottom: clamp(6px, 1.1vh, 14px);
+        min-height: 0
+    }
+
+    .receipt-screen .form-actions {
+        margin-top: clamp(6px, 1.2vh, 14px)
+    }
+
+    .receipt-screen .form-actions .btn {
+        padding-top: clamp(8px, 1.4vh, 14px);
+        padding-bottom: clamp(8px, 1.4vh, 14px)
+    }
+}
+
+
+/* ===== Halaman struk: tanpa efek timbul (shadow), hanya garis tepi ===== */
+.receipt-screen,
+.receipt-screen * {
+    box-shadow: none !important
+}
+
+
+/* ===== Halaman struk: hilangkan garis ganda, sisakan kartu putih bagian dalam ===== */
+.receipt-screen .panel {
+    border: 0;
+    background: transparent;
+    padding: 0
+}

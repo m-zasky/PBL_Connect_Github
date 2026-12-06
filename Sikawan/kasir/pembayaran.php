@@ -38,8 +38,8 @@ require __DIR__ . '/../includes/header.php';
     <div class="page-header">
         <div>
             <h2 id="judul-bayar" class="page-title">Pembayaran <?= e($metode) ?></h2>
-            <p class="page-subtitle"><?= $metode === 'QRIS' ? 'Tampilkan kode QR kepada pelanggan untuk menyelesaikan pembayaran.' : 'Masukkan uang yang diterima untuk menyelesaikan pembayaran.' ?></p>
-        </div>
+            <?php if ($metode !== 'QRIS'): ?><p class="page-subtitle">Masukkan uang yang diterima untuk menyelesaikan pembayaran.</p><?php endif; ?>        
+            </div>
         <div class="page-meta">
             <span>♧</span>
             <span><?= e(label_layanan($opsi)) ?></span>
@@ -102,7 +102,7 @@ require __DIR__ . '/../includes/header.php';
             <div class="panel panel-main">
                 <div class="panel-title-row">
                     <h3>QRIS</h3>
-                    <span class="qr-label">Quick Response Code Indonesian Standard</span>
+                    <!-- <span class="qr-label">Quick Response Code Indonesian Standard</span> -->
                 </div>
 
                 <div class="qris-payment-card">
@@ -156,7 +156,6 @@ require __DIR__ . '/../includes/header.php';
                         <span class="status-indicator"></span>
                         <span>Menunggu pembayaran</span>
                     </div>
-                    <p class="qris-status-note">Minta pelanggan scan, lalu konfirmasi setelah pembayaran masuk.</p>
 
                     <form id="form-bayar" action="proses_bayar.php" method="post" data-total="<?= $total ?>" data-metode="<?= e($metode) ?>">
                         <?= csrf_field() ?>

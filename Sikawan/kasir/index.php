@@ -91,8 +91,8 @@ require __DIR__ . '/../includes/header.php';
 
     <!-- ===================== DAFTAR MENU ===================== -->
     <section class="lstw" aria-labelledby="judul-kasir">
-        <h2 id="judul-kasir" class="t">Kasir</h2>
-        <p class="mut">Pilih menu, layani dengan hati.</p>
+        <!-- <h2 id="judul-kasir" class="t">Kasir</h2> -->
+        <!-- <p class="mut">Pilih menu, layani dengan hati.</p> -->
 
         <!-- Form pencarian (GET) -->
         <form id="cari-menu" class="inp mt-14" action="index.php" method="get" role="search">
