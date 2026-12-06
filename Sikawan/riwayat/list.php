@@ -74,6 +74,7 @@ $rekap = $st->fetch();
 
 $judul_halaman = 'Riwayat Transaksi';
 $menu_aktif    = 'riwayat';
+$kelas_body    = 'riwayat-page';
 require __DIR__ . '/../includes/header.php';
 ?>
 

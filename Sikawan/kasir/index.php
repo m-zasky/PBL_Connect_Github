@@ -83,6 +83,7 @@ function link_kasir(array $ubah = []): string
 
 $judul_halaman = 'Kasir';
 $menu_aktif    = 'kasir';
+$kelas_body    = 'kasir-page';
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -113,7 +114,8 @@ require __DIR__ . '/../includes/header.php';
         <p id="status-menu" class="sm mut" role="status" aria-live="polite" hidden></p>
 
         <!-- Kartu menu -->
-        <div class="grid <?= $kategori === 'Semua' ? 'grid-all' : '' ?>">
+        <div class="grid <?= $kategori === 'Semua' ? 'grid-all' : '' ?>"
+             tabindex="0" role="region" aria-label="Daftar menu. Gulir untuk melihat menu lainnya.">
             <?php foreach ($tampil as $m):
                 $qty = $_SESSION['keranjang'][$m['id']] ?? 0; ?>
                 <article class="card mi lst <?= $qty ? 'sel' : '' ?> <?= $m['tersedia'] ? '' : 'off' ?>">
@@ -150,7 +152,7 @@ require __DIR__ . '/../includes/header.php';
     </section>
 
     <!-- ===================== KERANJANG ===================== -->
-    <aside class="card cart <?= $ringkasan ? 'show' : '' ?>" aria-labelledby="judul-keranjang">
+    <aside class="card cart <?= $ringkasan ? 'show' : '' ?>" aria-labelledby="judul-keranjang" tabindex="0">
         <form id="form-pesanan" action="proses_keranjang.php" method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="kembali" value="<?= e($_SERVER['REQUEST_URI']) ?>">
@@ -177,28 +179,30 @@ require __DIR__ . '/../includes/header.php';
 
             <!-- Daftar item -->
             <div class="ln cart-section-label mt-14"><b>Menu dipesan</b></div>
-            <?php foreach ($k['baris'] as $b): $m = $b['menu']; $catatanMenu = $_SESSION['catatan_menu'][$m['id']] ?? ''; ?>
-                <div class="ci">
-                    <?= gambar_menu($m, 'th') ?>
-                    <div>
-                        <b><?= e($m['nama']) ?></b>
-                        <div class="sm mut"><?= rupiah($m['harga']) ?></div>
-                        <label class="sr-only" for="catatan-menu-<?= (int)$m['id'] ?>">Catatan untuk <?= e($m['nama']) ?></label>
-                        <textarea id="catatan-menu-<?= (int)$m['id'] ?>" name="catatan_menu[<?= (int)$m['id'] ?>]"
-                                  rows="1" maxlength="255" placeholder="Catatan menu (opsional)"><?= e($catatanMenu) ?></textarea>
-                        <span class="qty">
-                            <button type="submit" name="aksi" value="kurang:<?= (int)$m['id'] ?>" aria-label="Kurangi">−</button>
-                            <?= $b['qty'] ?>
-                            <button type="submit" name="aksi" value="tambah:<?= (int)$m['id'] ?>" aria-label="Tambah">+</button>
-                        </span>
+            <div class="cart-items">
+                <?php foreach ($k['baris'] as $b): $m = $b['menu']; $catatanMenu = $_SESSION['catatan_menu'][$m['id']] ?? ''; ?>
+                    <div class="ci">
+                        <?= gambar_menu($m, 'th') ?>
+                        <div>
+                            <b><?= e($m['nama']) ?></b>
+                            <div class="sm mut"><?= rupiah($m['harga']) ?></div>
+                            <label class="sr-only" for="catatan-menu-<?= (int)$m['id'] ?>">Catatan untuk <?= e($m['nama']) ?></label>
+                            <textarea id="catatan-menu-<?= (int)$m['id'] ?>" name="catatan_menu[<?= (int)$m['id'] ?>]"
+                                      rows="1" maxlength="255" placeholder="Catatan menu (opsional)"><?= e($catatanMenu) ?></textarea>
+                            <span class="qty">
+                                <button type="submit" name="aksi" value="kurang:<?= (int)$m['id'] ?>" aria-label="Kurangi">−</button>
+                                <?= $b['qty'] ?>
+                                <button type="submit" name="aksi" value="tambah:<?= (int)$m['id'] ?>" aria-label="Tambah">+</button>
+                            </span>
+                        </div>
+                        <div class="teks-kanan">
+                            <button type="submit" class="ikon" name="aksi" value="hapus:<?= (int)$m['id'] ?>" aria-label="Hapus <?= e($m['nama']) ?>">🗑</button>
+                            <div class="b"><?= rupiah($b['jumlah']) ?></div>
+                        </div>
                     </div>
-                    <div class="teks-kanan">
-                        <button type="submit" class="ikon" name="aksi" value="hapus:<?= (int)$m['id'] ?>" aria-label="Hapus <?= e($m['nama']) ?>">🗑</button>
-                        <div class="b"><?= rupiah($b['jumlah']) ?></div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-            <?php if (!$k['baris']): ?><p class="cart-empty sm">Belum ada menu. Pilih menu dari daftar untuk memulai pesanan.</p><?php endif; ?>
+                <?php endforeach; ?>
+                <?php if (!$k['baris']): ?><p class="cart-empty sm">Belum ada menu. Pilih menu dari daftar untuk memulai pesanan.</p><?php endif; ?>
+            </div>
 
             <!-- Rincian harga -->
             <div class="cart-totals mt-14">

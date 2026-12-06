@@ -1152,7 +1152,7 @@ td {
 .kas {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 420px;
-    gap: 24px;
+    gap: 52px;
     align-items: start
 }
 
@@ -1185,6 +1185,14 @@ td {
 .grid.grid-all {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 10px
+}
+
+.lstw > .grid {
+    max-height: calc(100vh - 400px);
+    max-height: calc(100dvh - 400px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable
 }
 
 .grid-all .mi.lst {
@@ -1265,6 +1273,10 @@ td {
     margin-top: 14px
 }
 
+.pg[hidden] {
+    display: none
+}
+
 .pg button {
     width: 34px;
     height: 34px;
@@ -1281,7 +1293,8 @@ td {
 .cart {
     padding: 24px;
     position: sticky;
-    top: 84px
+    top: 84px;
+    margin-top: 8px
 }
 
 .cart-heading {
@@ -1543,6 +1556,11 @@ textarea {
 }
 
 @media(max-width:900px) {
+    .lstw > .grid {
+        max-height: calc(100vh - 420px);
+        max-height: calc(100dvh - 420px)
+    }
+
     #login {
         grid-template-columns: 1fr
     }
@@ -2827,6 +2845,116 @@ a.btn:focus-visible {
 @media (max-width: 760px) {
     .report-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+html:has(body.kasir-page),
+html:has(body.riwayat-page),
+html:has(body.kelola-menu-page) {
+    overflow: hidden
+}
+
+body.kasir-page,
+body.riwayat-page,
+body.kelola-menu-page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden
+}
+
+body.kasir-page > header,
+body.riwayat-page > header,
+body.kelola-menu-page > header {
+    flex: none
+}
+
+body.kasir-page > main,
+body.riwayat-page > main,
+body.kelola-menu-page > main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 70px;
+    overflow: hidden
+}
+
+body.kasir-page > main > .kas {
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0
+}
+
+body.kasir-page .lstw {
+    min-height: 0
+}
+
+body.kasir-page .cart {
+    position: static;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable
+}
+
+body.riwayat-page > main > .page-head,
+body.riwayat-page > main > .report-summary,
+body.kelola-menu-page > main > .page-head,
+body.kelola-menu-page > main > .stats {
+    flex: 0 0 auto
+}
+
+body.riwayat-page > main > .scroll-after-eight {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 540px;
+    overflow: auto;
+    overscroll-behavior: contain
+}
+
+body.riwayat-page .scroll-after-eight thead,
+body.kelola-menu-page .manage-scroll-area thead {
+    position: sticky;
+    top: 0;
+    z-index: 1
+}
+
+body.kelola-menu-page > main > .manage-scroll-area {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable
+}
+
+@media (max-width: 900px) {
+    body.kasir-page > main,
+    body.riwayat-page > main,
+    body.kelola-menu-page > main {
+        padding: 16px 16px 70px
+    }
+
+    body.kasir-page .cart.show {
+        display: block
+    }
+}
+
+@media (max-width: 600px) {
+    body.kasir-page > main,
+    body.riwayat-page > main,
+    body.kelola-menu-page > main {
+        padding-right: 14px;
+        padding-left: 14px
     }
 }
 
